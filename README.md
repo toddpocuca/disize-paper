@@ -15,17 +15,17 @@ I have been told it is generally bad form to keep datasets in github repos so th
 
 ## Introduction
 - State of RNA-seq DE analysis and normalization (MoR, TMM).
-- Related design-aware methods (RUVSeq, ANCOM-BC2) and what disize adds (R2.1)
+- Related design-aware methods (RUVSeq, ANCOM-BC2) and what disize adds
 - Overview of benchmarks
 
 ## Materials and Methods
 - Detail the DGP assumed.
 - Detail disize and the assumptions the model is based from. In particular, mention the fact that capturing efficiency is not an interaction between gene and sample, and the implicit assumption of symmetry from the horseshoe assumption.
 - Detail the "batched" versions of MoR and TMM.
-- Detail the model used for DEA (nebula?).
+- Detail the model used for DEA (maybe deseq2 can work?, nebula?).
 - Detail fake-data simulations, with different count-generating mechanisms + asymmetry in differential expression.
 - Detail pseudo-bulk benchmark, how the dataset is partitioned and batch effects are imposed.
-- Pseudo-bulk benchmark: partitions, replicates, contrasts, reference estimates (R1.2, R2.4)
+- Pseudo-bulk benchmark: partitions, replicates, contrasts, reference estimates
 - Define all metric used, in particular the relative error and the calibrated T1/2 errors.
 
 ## Results
@@ -34,22 +34,24 @@ I have been told it is generally bad form to keep datasets in github repos so th
 - Pseudo-bulk
 
 ### Downstream inference
-- Simulations: Type I/II, calibrated Type II, variability (R2.3)
-- Pseudo-bulk: agreement with full-data reference, several contrasts (R2.4)
+- Simulations: Type I/II, calibrated Type II.
+- Pseudo-bulk: agreement with full-data reference, several contrasts with annotations.
 
 ### SEQC validation (R1.1.2, R2.5)
-- Overlap size, qRT-PCR DEG definition
-- Precision, recall, log2FC agreement, method-unique discoveries
-- Standard errors and dispersions (R2.6)
+- Perform DE analysis with each normalization method, check overlap with ground-truth qRT-PCR DEGs
 
 ### Case study
-- DE results, standard errors, dispersions (R2.6)
-- Replication in an independent dataset (R1.1.2)
-- Leave-one-donor-out, cell subsampling, technical perturbations (R1.1.1)
-- Permutation negative control (R1.1.1)
+- Studying a phenomenon with two independent datasets
+- Perform DE, check that the biological 
+- DE results,
+- Replication in an independent dataset
+- Leave-one-donor-out, cell subsampling, technical perturbations
+- Permutation negative control
 
 ## Discussion
-- What the evidence does and doesn't show about sensitivity (R1.1.3)
+- Re-state gap and why we introduce disize
+- State where disize shines (what results imply this) and where it is just comparable (and maybe where it does worse if that shows up in new results)
+- State limitations very explicitly! We don't investigate non-seperable technical effects, 
 - Limitations: non-separable technical effects, sparsity assumptions,
   reference estimates are not ground truth
 
