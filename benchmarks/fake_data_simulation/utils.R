@@ -105,10 +105,12 @@ PLNMechanism <- R6$R6Class(
 #' @return `list[
 #'      counts: 'matrix',
 #'      metadata: 'data.frame',
-#'      size_factors: 'numeric'
+#'      size_factors: 'numeric',
+#'      effects: 'matrix'
 #'  ]`:
 #'  Named list with the count matrix (observations x genes), the associated
-#'  metadata, and the true normalized log size factors.
+#'  metadata, the true normalized log size factors, and the true fixed-effects
+#'  (coefficients x genes, natural log scale; zero for null genes).
 #'
 #' @export
 simulate_fakedata <- function(
@@ -169,8 +171,8 @@ simulate_fakedata <- function(
         batches
     )
 
-    # Simulate counts
-    counts <- sapply(seq_len(n_genes), function(g_i) {
+    # Simulate each gene's counts, keeping its true fixed-effects
+    genes <- lapply(seq_len(n_genes), function(g_i) {
         # Simulate fixed-effects
         sparse <- stats$runif(ncol(fe_design)) < sparsity
         fe_coefs <- ifelse(
@@ -198,12 +200,22 @@ simulate_fakedata <- function(
             log(size_factors[metadata$batch_id])
 
         # Draw counts from the chosen mechanism
-        mechanism$generate(
+        counts <- mechanism$generate(
             n_obs,
             mean = exp(unname(log_mu)),
             odisp = odisps[g_i]
         )
+
+        list(counts = counts, effects = fe_coefs)
     })
+
+    counts <- vapply(genes, function(g) g$counts, numeric(n_obs))
+    effects <- matrix(
+        unlist(lapply(genes, function(g) g$effects)),
+        nrow = ncol(fe_design),
+        ncol = n_genes,
+        dimnames = list(colnames(fe_design), NULL)
+    )
 
     # Cast to integers
     mode(counts) <- "integer"
@@ -213,6 +225,7 @@ simulate_fakedata <- function(
         metadata = metadata,
         size_factors = log(
             size_factors / sum(size_factors) * length(size_factors)
-        )
+        ),
+        effects = effects
     )
 }

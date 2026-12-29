@@ -4,7 +4,7 @@ box::use(
     stats,
     tidyr,
     utils,
-    pb_utils = benchmarks / `rnaseq-data` / utils
+    pb_utils = benchmarks / pseudobulk_simulation / utils
 )
 
 # Functions ----
@@ -69,9 +69,9 @@ run_replicate <- function(
         data.frame(
             sim_id = sim_id,
             method = method,
-            # Euclidean distance to the true log size factors
+            # L2 distance to the true log size factors
             size_factor = sqrt(sum((sim$size_factors[batch_id] - sf)^2)),
-            # Root mean squared error of the log2 fold changes
+            # RMSE of the log2 fold changes
             expr_est = sqrt(mean(lfc_diff^2, na.rm = TRUE)),
             # Reference DE genes that were missed
             type_2 = sum(reference_de & !de) / sum(reference_de),
