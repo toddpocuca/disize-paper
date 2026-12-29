@@ -30,7 +30,7 @@ run_replicate <- function(
     box::use(
         dplyr,
         bench_utils = benchmarks / utils,
-        pb_utils = benchmarks / `rnaseq-data` / utils
+        pb_utils = benchmarks / pseudobulk_simulation / utils
     )
 
     sim <- pb_utils$simulate_dataset(dataset)
@@ -74,9 +74,7 @@ run_replicate <- function(
             # RMSE of the log2 fold changes
             expr_est = sqrt(mean(lfc_diff^2, na.rm = TRUE)),
             # Reference DE genes that were missed
-            type_2 = sum(reference_de & !de) / sum(reference_de),
-            # Share of DE calls that are not DE in the reference
-            fdr = sum(de & !reference_de) / max(1, sum(de))
+            type_2 = sum(reference_de & !de) / sum(reference_de)
         )
     }))
 }
@@ -90,7 +88,7 @@ run_replicate <- function(
 summarize_errors <- function(replicates) {
     long <- replicates |>
         tidyr$pivot_longer(
-            cols = c(size_factor, expr_est, type_2, fdr),
+            cols = c(size_factor, expr_est, type_2),
             names_to = "metric",
             values_to = "error"
         )
@@ -132,7 +130,7 @@ run_benchmark <- function(
     contrast,
     disize_threads = 1L
 ) {
-    out_dir <- "benchmarks/rnaseq-data/data/results"
+    out_dir <- "benchmarks/pseudobulk_simulation/data/results"
     dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
     replicates_path <- file.path(out_dir, paste0(name, "-replicates.tsv"))
 
@@ -143,7 +141,7 @@ run_benchmark <- function(
     }
     message("Running ", name)
 
-    # Reference results, on the data before any batch effect is added
+    # Reference results, on the full data before any batch effect is imposed
     reference <- pb_utils$run_de(
         dataset,
         design_formula,
@@ -192,19 +190,44 @@ cl <- parallel$makeCluster(n_workers)
 invisible(parallel$clusterCall(cl, .libPaths, .libPaths()))
 
 # Number of simulations
-n_sims <- 8L
+n_sims <- 50L
 
-dataset <- pb_utils$load_pseudobulk("benchmarks/rnaseq-data/data/pbmc")
+dataset <- pb_utils$load_pseudobulk(
+    "benchmarks/pseudobulk_simulation/data/pbmc"
+)
 
 
 # Contrasts ----
+# Subtle: naive vs memory T cells
 run_benchmark(
     cl,
-    "clusters-6-7",
+    "clusters-1-2",
     n_sims,
     dataset,
     ~cluster_id,
-    contrast = c("cluster_id", "6", "7"),
+    contrast = c("cluster_id", "1", "2"),
+    disize_threads = disize_threads
+)
+
+# Moderate: CD14+ vs CD16+ monocytes
+run_benchmark(
+    cl,
+    "clusters-3-11",
+    n_sims,
+    dataset,
+    ~cluster_id,
+    contrast = c("cluster_id", "3", "11"),
+    disize_threads = disize_threads
+)
+
+# Large: B cells vs naive T cells
+run_benchmark(
+    cl,
+    "clusters-10-1",
+    n_sims,
+    dataset,
+    ~cluster_id,
+    contrast = c("cluster_id", "10", "1"),
     disize_threads = disize_threads
 )
 
