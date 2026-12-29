@@ -134,9 +134,6 @@ run_replicate <- function(
         tmm = bench_utils$get_tmm(dataset)
     )
 
-    estimates$batched_mor <- bench_utils$get_batched_mor(dataset, "cond_id")
-    estimates$batched_tmm <- bench_utils$get_batched_tmm(dataset, "cond_id")
-
     # The true size factors are included as a reference
     estimates <- c(list(ground_truth = dataset$size_factors), estimates)
 

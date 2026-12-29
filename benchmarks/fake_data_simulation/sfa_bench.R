@@ -14,7 +14,6 @@ box::use(
 #' @param setting `data.frame`: A single row of simulation settings.
 #' @param design_formula `formula`: The experimental design formula.
 #' @param metadata `data.frame`: Observation metadata.
-#' @param covariates `character | NULL`: Design columns for the batched methods.
 #' @param disize_threads `integer`: Number of threads used by disize.
 #'
 #' @return `tibble`: One column of errors per method.
@@ -22,7 +21,6 @@ run_replicate <- function(
     setting,
     design_formula,
     metadata,
-    covariates,
     disize_threads
 ) {
     box::use(
@@ -66,17 +64,6 @@ run_replicate <- function(
         mor = bench_utils$get_mor(dataset),
         tmm = bench_utils$get_tmm(dataset)
     )
-
-    if (!is.null(covariates)) {
-        estimates$batched_mor <- bench_utils$get_batched_mor(
-            dataset,
-            covariates
-        )
-        estimates$batched_tmm <- bench_utils$get_batched_tmm(
-            dataset,
-            covariates
-        )
-    }
 
     # L2 distance to the true log size factors
     errors <- lapply(estimates, function(sf) {
@@ -158,10 +145,7 @@ write_results <- function(rows, name) {
 
     # Summarize every setting saved so far, including those of earlier runs
     replicates <- utils$read.delim(path)
-    methods <- intersect(
-        c("disize", "mor", "tmm", "batched_mor", "batched_tmm"),
-        names(replicates)
-    )
+    methods <- c("disize", "mor", "tmm")
 
     # Error relative to disize within each simulated dataset
     relative <- replicates
@@ -194,7 +178,6 @@ run_benchmark <- function(
     sim_pars,
     design_formula,
     metadata,
-    covariates = NULL,
     disize_threads = 1L
 ) {
     # Settings already saved by an earlier run are skipped
@@ -218,7 +201,6 @@ run_benchmark <- function(
             setting,
             design_formula,
             metadata,
-            covariates,
             disize_threads
         )
 
@@ -271,7 +253,7 @@ metadata <- data.frame(
     batch_id = factor(1:n_donors)
 )
 
-# No fixed effects to shift, and no groups for the batched methods
+# No fixed effects to shift
 run_benchmark(
     cl,
     "scenario-1",
@@ -302,7 +284,6 @@ run_benchmark(
     sim_pars,
     design_formula,
     metadata,
-    covariates = "cond_id",
     disize_threads = disize_threads
 )
 message("Done!\n")
@@ -328,7 +309,6 @@ run_benchmark(
     sim_pars,
     design_formula,
     metadata,
-    covariates = c("cond_id", "sex_id"),
     disize_threads = disize_threads
 )
 message("Done!\n")
