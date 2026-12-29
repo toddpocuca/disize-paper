@@ -1,3 +1,4 @@
 .Rprofile
 rv
 benchmarks/*/data/*
+revision-checklist.md

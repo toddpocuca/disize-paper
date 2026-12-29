@@ -14,60 +14,44 @@ I have been told it is generally bad form to keep datasets in github repos so th
 # Paper Structure
 
 ## Introduction
-
-- talk about the state of RNAseq differential expression analysis (DEA).
-- talk about the state of normalization in the context of RNAseq DEA.
-- briefly the rest of the paper (explicit DGP, `disize`, and the many benchmarks)
+- State of RNA-seq DE analysis and normalization (MoR, TMM).
+- Related design-aware methods (RUVSeq, ANCOM-BC2) and what disize adds (R2.1)
+- Overview of benchmarks
 
 ## Materials and Methods
-
-- outline explicit DGP.
-- outline implementation of `disize`.
-- outline simulation framework for fake data.
-- outline generation of semi-ground-truth data by pseudo-bulking a scRNA-seq dataset.
-
+- Detail the DGP assumed.
+- Detail disize and the assumptions the model is based from. In particular, mention the fact that capturing efficiency is not an interaction between gene and sample, and the implicit assumption of symmetry from the horseshoe assumption.
+- Detail the "batched" versions of MoR and TMM.
+- Detail the model used for DEA (nebula?).
+- Detail fake-data simulations, with different count-generating mechanisms + asymmetry in differential expression.
+- Detail pseudo-bulk benchmark, how the dataset is partitioned and batch effects are imposed.
+- Pseudo-bulk benchmark: partitions, replicates, contrasts, reference estimates (R1.2, R2.4)
+- Define all metric used, in particular the relative error and the calibrated T1/2 errors.
 
 ## Results
+### Size factor accuracy
+- Simulations, incl. asymmetric and misspecified settings
+- Pseudo-bulk
 
-### Size Factor Accuracy 
+### Downstream inference
+- Simulations: Type I/II, calibrated Type II, variability (R2.3)
+- Pseudo-bulk: agreement with full-data reference, several contrasts (R2.4)
 
-- simulate fake data with some specified design + ground truth size factors 
-    -> estimate size factors 
-    -> compute error
-- get scRNA-seq data with a single sample (no batch effect) 
-    -> partition observations (cells) into fake batches
-    -> impose ground truth size factors by binomial thinning
-    -> pseudo-bulk 
-    -> compute normalization methods
+### SEQC validation (R1.1.2, R2.5)
+- Overlap size, qRT-PCR DEG definition
+- Precision, recall, log2FC agreement, method-unique discoveries
+- Standard errors and dispersions (R2.6)
 
-### Impact on Downstream Analysis
+### Case study
+- DE results, standard errors, dispersions (R2.6)
+- Replication in an independent dataset (R1.1.2)
+- Leave-one-donor-out, cell subsampling, technical perturbations (R1.1.1)
+- Permutation negative control (R1.1.1)
 
-- simulate fake data with some specified design + ground truth size factors 
-    -> estimate size factors
-    -> perform differential expression analysis
-    -> compare simulated effects to estimated effects (compute T1/2 error + calibrated T1/2 error).
+## Discussion
+- What the evidence does and doesn't show about sensitivity (R1.1.3)
+- Limitations: non-separable technical effects, sparsity assumptions,
+  reference estimates are not ground truth
 
-- get scRNA-seq data with a single sample (no batch effect) 
-    -> perform differential expression analysis on the full dataset
-    -> partition observations (cells) into fake batches
-    -> impose ground truth size factors by binomial thinning
-    -> pseudo-bulk 
-    -> perform differential expression analysis on the artifically batched dataset
-    -> compare DE estimates on the full vs artificially batched datasets.
-
-
-### Validation with SEQC Data
-
-- get SEQC RNAseq + qRT-PCR data
-    -> given a sample, a "batch" is defined as replicate x flow cell, so lanes are multiple observations with constant batch effect
-    -> perform normalization
-    -> i need something that allows random effects i don't care, i might switch from deseq2.
-
-
-### Case Study
-
-- perform analysis
-
-- do the leave-one-out thing
-
-- do the negative control thing maybe.
+## Supplement
+- Full results across all settings; extra contrasts and diagnostics
