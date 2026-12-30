@@ -39,6 +39,8 @@ run_replicate <- function(
     # Every estimate is expanded to one log size factor per observation. A
     # failed disize fit gives NA so that it does not stop the benchmark
     estimates <- list(
+        # True size factors, the best any method can be expected to do
+        ground_truth = sim$size_factors[batch_id],
         disize = tryCatch(
             bench_utils$get_disize(
                 sim,
