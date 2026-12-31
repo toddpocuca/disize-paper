@@ -290,7 +290,7 @@ message("Done!\n")
 
 # Multiple Factors ----
 message("Multiple Factors")
-design_formula <- ~ cond_id * sex_id
+design_formula <- ~ cond_id:sex_id
 
 n_donors <- 12L
 metadata <- data.frame(
