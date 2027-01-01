@@ -551,6 +551,19 @@ dependencies = [
 ]
 
 [[packages]]
+name = "SingleCellExperiment"
+version = "1.32.0"
+source = { repository = "https://bioconductor.org/packages/3.22/bioc" }
+force_source = false
+dependencies = [
+    "SummarizedExperiment",
+    "S4Vectors",
+    "BiocGenerics",
+    "GenomicRanges",
+    "DelayedArray",
+]
+
+[[packages]]
 name = "SingleR"
 version = "2.12.0"
 source = { repository = "https://bioconductor.org/packages/3.22/bioc" }
@@ -1778,6 +1791,16 @@ dependencies = [
     { name = "tidyr", requirement = "(>= 0.8.0)" },
     "tidyselect",
     "vctrs",
+]
+
+[[packages]]
+name = "muscData"
+version = "1.24.0"
+source = { repository = "https://bioconductor.org/packages/3.22/data/experiment" }
+force_source = false
+dependencies = [
+    "ExperimentHub",
+    "SingleCellExperiment",
 ]
 
 [[packages]]

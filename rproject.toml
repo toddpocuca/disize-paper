@@ -41,4 +41,6 @@ dependencies = [
     "presto",
     "languageserver",
     "httpgd",
+    "rhdf5",
+    "muscData",
 ]
